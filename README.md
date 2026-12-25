@@ -94,3 +94,14 @@ repair_evidence.json contains both initial runs, the model input and strategy,
 a unified diff against the candidate revision in the patch field and the
 verification run when available. The checkout remains unchanged.
 Exit codes are 0 for verified repair, 1 for blocked and 2 for inconclusive.
+
+## Review dashboard
+
+After setting up Python above, run `& $pythonPath dashboard.py` and open
+http://127.0.0.1:8765/ in your browser. Stop the server with Ctrl+C.
+New analysis replays only the pinned Users demo in local reviewed mode.
+This mode requires .deps and both Git revisions. It has no container isolation.
+A run replaces repair_evidence.json. Only dashboard-initiated runs record
+total duration in browser history. Up to 15 reports and local review choices
+are kept in this browser. Export a report to keep the evidence and review
+together. A decision in the UI does not apply a patch or authorize a release.
