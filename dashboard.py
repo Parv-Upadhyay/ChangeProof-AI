@@ -93,7 +93,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        assets = {"/": ("dashboard.html", "text/html"), "/dashboard.js": ("dashboard.js", "text/javascript")}
+        assets = {"/playground": ("playground.html", "text/html"),
+                  "/playground.js": ("playground.js", "text/javascript"),
+                  "/": ("dashboard.html", "text/html"), "/dashboard.js": ("dashboard.js", "text/javascript")}
         if self.path == "/metrics":
             return self.send(metrics())
         if self.path == "/latest":
@@ -106,12 +108,33 @@ class Handler(BaseHTTPRequestHandler):
         name, mime = assets[self.path]
         self.send((ROOT / name).read_bytes(), mime)
 
+    def compare_specs(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 2_097_152:
+                return self.send({"error": "Combined JSON must be within 2 MiB."}, status=413)
+            self.connection.settimeout(8)
+            raw = self.rfile.read(length)
+            worker = subprocess.run([sys.executable, "-B", "playground.py"], cwd=ROOT,
+                                    input=raw, capture_output=True, timeout=6, check=True)
+            response = json.loads(worker.stdout)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return self.send({"error": "Comparison failed or exceeded the time limit."}, status=422)
+        self.send(response, status=422 if "error" in response else 200)
+
     def do_POST(self):
         host = f"127.0.0.1:{self.server.server_port}"
-        if (self.path != "/run" or self.headers.get("Host") != host
+        if (self.path not in ("/run", "/compare") or self.headers.get("Host") != host
                 or self.headers.get("Origin") != "http://" + host
                 or self.headers.get("X-ChangeProof") != "demo"):
             return self.send_error(403)
+        if self.path == "/compare":
+            if not LOCK.acquire(False):
+                return self.send({"error": "A run is already active"}, status=409)
+            try:
+                return self.compare_specs()
+            finally:
+                LOCK.release()
         scenario = self.headers.get("X-Scenario", "rename")
         if scenario not in ("rename", "required_query", "moved_route", "changed_value"):
             return self.send_error(400)

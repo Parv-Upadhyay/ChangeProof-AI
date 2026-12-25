@@ -19,13 +19,27 @@ def resolve(doc, schema):
     return target
 
 
-def compare(before, after):
+def compare(before, after, *, budget=None):
     changes = []
+    remaining = 1_000_000
+
+    def charge():
+        nonlocal budget
+        if budget is not None:
+            budget -= 1
+            if budget < 0:
+                raise ValueError("Comparison limit exceeded")
 
     def record(rule, location, old, new):
+        nonlocal remaining
+        if budget is not None:
+            remaining -= len(json.dumps([location, old, new]))
+            if remaining < 0 or len(changes) >= 500:
+                raise ValueError("Report limit exceeded")
         changes.append(dict(rule=rule, location=location, old=old, new=new))
 
     def fields(a, b, loc, request=False, seen=frozenset()):
+        charge()
         a, b = resolve(before, a), resolve(after, b)
         pair = (id(a), id(b))
         if pair in seen:
@@ -77,6 +91,7 @@ def compare(before, after):
     def parameters(doc, route, op):
         result = {}
         for raw in route.get("parameters", []) + op.get("parameters", []):
+            charge()
             p = resolve(doc, raw)
             result[p["in"], p["name"]] = p
         return result

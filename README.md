@@ -105,3 +105,21 @@ The rename run replaces repair_evidence.json. Only dashboard-initiated runs reco
 total duration in browser history. Up to 15 reports and local review choices
 are kept in this browser. Export a report to keep the evidence and review
 together. A decision in the UI does not apply a patch or authorize a release.
+
+## Contract playground
+
+Open http://127.0.0.1:8765/playground after starting dashboard.py.
+Choose a sample and click Load sample, or paste two OpenAPI 3.0 or 3.1 JSON
+documents. For a FastAPI app you control, save its /openapi.json response
+from each revision. The app never connects to those services itself.
+The project files demo/baseline.json and demo/candidate.json also work.
+
+Compare contracts sends up to 2 MiB combined to a loopback worker. It reads
+local references only and limits runtime, nesting, traversal and report size.
+Use JSON, not YAML. This is a partial comparator, not an OpenAPI validator.
+Composed schemas, security rules, undocumented behavior and actual consumer
+impact require separate investigation. No tests or patches run on imports.
+
+Export findings downloads JSON with fingerprints, operation counts, warnings
+and old/new values. These can include private schema examples. Inspect before
+sharing. The playground does not save inputs in dashboard history.

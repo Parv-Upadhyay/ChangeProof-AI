@@ -26,3 +26,11 @@ Open Benchmarks. The comparator initially got 28/32, then 32/32 after tuning on 
 - Rehearse on the demo laptop using the README. Use only these reviewed local fixtures.
 - Describe Codex's role in building the analyzer, test runner, dashboard and regression tests. The runtime classifier is a separate Colab-trained model.
 - Keep an exported report for backup and label it as recorded evidence if shown.
+
+## Optional live challenge
+
+Use Contract playground. Ask a reviewer to choose an edit to a response type
+or add a required query parameter. Show the location and old/new values.
+Copy baseline to candidate and compare again to clear the finding.
+Explain that this works on new JSON contracts and provides static predictions.
+The separate four service scenarios demonstrate what executed evidence adds.
