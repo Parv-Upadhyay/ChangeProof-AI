@@ -28,7 +28,7 @@ def blob(revision, path):
         cwd=ROOT, timeout=10, stderr=subprocess.PIPE)
 
 
-def parse_results(xml, code):
+def parse_results(xml, code, expected=5):
     if code not in (0, 1):
         return {"error": f"Runner exited with code {code}"}
     cases = {}
@@ -38,7 +38,7 @@ def parse_results(xml, code):
             return {"error": "Duplicate, errored or skipped check"}
         failure = case.find("failure")
         cases[name] = None if failure is None else (failure.text or "Assertion failed")[:1200]
-    if len(cases) != 5 or bool(code) != any(v is not None for v in cases.values()):
+    if len(cases) != expected or bool(code) != any(v is not None for v in cases.values()):
         return {"error": "Incomplete or inconsistent test evidence"}
     return {"exit_code": code, "checks": cases,
             "passed": sum(v is None for v in cases.values()), "failed": sum(v is not None for v in cases.values())}
@@ -52,12 +52,13 @@ def decision(baseline, candidate):
     return "Blocked" if candidate["failed"] else "Ready for review"
 
 
-def execute(folder, local):
+def execute(folder, local, versioned=False):
+    args = PYTEST + (['test_versioned.py'] if versioned else [])
     if local:
         env = {k: os.environ[k] for k in ("SYSTEMROOT", "WINDIR", "PATH", "LANG") if k in os.environ}
         env.update(PYTHONPATH=str(ROOT / ".deps"), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
                    TMP=str(folder), TEMP=str(folder), TMPDIR=str(folder))
-        cmd = [sys.executable, "-B", "-s", *PYTEST]
+        cmd = [sys.executable, "-B", "-s", *args]
     else:
         env = None
         cmd = ["docker", "run", "--rm", "--network=none", "--read-only",
@@ -69,13 +70,13 @@ def execute(folder, local):
                "p=subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL,timeout=35); "
                "sys.stdout.buffer.write(pathlib.Path('/tmp/report.xml').read_bytes()); "
                "sys.exit(p.returncode)", "python", "-B",
-               *[arg.replace("=results.xml", "=/tmp/report.xml") for arg in PYTEST]]
+               *[arg.replace("=results.xml", "=/tmp/report.xml") for arg in args]]
     try:
         proc = subprocess.run(cmd, cwd=folder, env=env, capture_output=True, timeout=45)
         if proc.returncode not in (0, 1):
             return {"error": f"Runner exited with code {proc.returncode}"}
         xml = (folder / "results.xml").read_bytes() if local else proc.stdout
-        return parse_results(xml, proc.returncode)
+        return parse_results(xml, proc.returncode, 8 if versioned else 5)
     except subprocess.TimeoutExpired:
         return {"error": "Test timeout after 45 seconds"}
     except (ET.ParseError, KeyError, OSError) as exc:

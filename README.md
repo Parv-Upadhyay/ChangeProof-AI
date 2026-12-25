@@ -77,3 +77,20 @@ The candidate is skipped if the baseline is incomplete or fails. Each null
 check passed. Failure entries contain bounded pytest excerpts. Contract
 findings come from the checked-in Users snapshots. No patch is applied.
 The expected rename case fails three checks and exits 1.
+
+## Model-assisted repair
+
+With the environment above run `& $pythonPath repair.py --local-reviewed`
+for the pinned synthetic demo, or omit the flag for Docker. The local
+mode executes a fixed reviewed template in a temporary folder. The Colab
+classifier only chooses a strategy. The runner accepts one narrowly defined
+response-field repair and never interprets model output as code. Training
+and evaluation examples are synthetic. No retraining or API key is needed.
+
+The legacy route keeps its exact response. Clients wanting customer_id
+would migrate to /v2/users/{uid}. Review this routing choice before adoption.
+The original five checks and three additional checks must pass.
+repair_evidence.json contains both initial runs, the model input and strategy,
+a unified diff against the candidate revision in the patch field and the
+verification run when available. The checkout remains unchanged.
+Exit codes are 0 for verified repair, 1 for blocked and 2 for inconclusive.

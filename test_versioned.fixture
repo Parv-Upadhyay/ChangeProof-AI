@@ -1,0 +1,30 @@
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from demo.services import users
+
+
+def test_contracts():
+    current = users.openapi()
+    route = "/users/{uid}"
+    baseline = json.loads(Path("baseline.json").read_bytes())["openapi"]
+    candidate = json.loads(Path("candidate.json").read_bytes())["openapi"]
+    assert current["paths"][route] == baseline["paths"][route]
+    schemas = current["components"]["schemas"]
+    assert schemas["User"] == baseline["components"]["schemas"]["User"]
+    assert schemas["Customer"] == dict(candidate["components"]["schemas"]["User"], title="Customer")
+    response = current["paths"]["/v2" + route]["get"]["responses"]["200"]
+    assert response["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/Customer"
+
+
+def test_customer():
+    with TestClient(users) as client:
+        result = client.get("/v2/users/U123")
+    assert result.status_code == 200
+    assert result.json() == {"customer_id": "U123", "name": "Demo User"}
+
+
+def test_unknown_customer():
+    with TestClient(users) as client:
+        assert client.get("/v2/users/unknown").status_code == 404
