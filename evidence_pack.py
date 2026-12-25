@@ -32,12 +32,33 @@ def turns(path):
             p = event["payload"]
             if event["type"] == "turn_context" and turn:
                 turn.update(model=p.get("model"), effort=p.get("effort"))
+            if (turn and event["type"] == "response_item"
+                    and p.get("type") == "message"):
+                role, phase = p.get("role"), p.get("phase")
+                if role == "user":
+                    who, field = "User", "input_text"
+                elif role == "assistant" and phase in ("commentary", "final_answer"):
+                    who, field = "Codex " + phase, "output_text"
+                else:
+                    continue
+                for item in p.get("content", []):
+                    if item.get("type") != field:
+                        continue
+                    text = item.get("text", "").strip()
+                    if not text or text.startswith(("<environment_context", "<external_ide_context",
+                                                    "<turn_aborted", "# AGENTS.md instructions",
+                                                    "<ide_context", "<permissions instructions")):
+                        continue
+                    fallback.append((event["timestamp"], who, clean(text)))
             if event["type"] != "event_msg":
                 continue
             kind = p["type"]
             if kind == "task_started":
+                if turn and not turn["messages"]:
+                    turn["messages"] = fallback
                 if turn and turn["messages"]:
                     yield turn
+                fallback = []
                 turn = dict(start=event["timestamp"], messages=[], usage=None)
             elif turn and kind in ("user_message", "agent_message"):
                 who = "User" if kind == "user_message" else "Codex " + (p.get("phase") or "response")
@@ -49,9 +70,13 @@ def turns(path):
                         "input_tokens", "cached_input_tokens", "output_tokens",
                         "reasoning_output_tokens", "total_tokens") if k in usage}
             elif turn and kind == "task_complete":
+                if not turn["messages"]:
+                    turn["messages"] = fallback
                 turn["duration"] = p.get("duration_ms")
                 yield turn
                 turn = None
+        if turn and not turn["messages"]:
+            turn["messages"] = fallback
         if turn and turn["messages"]:
             yield turn
 
@@ -81,7 +106,7 @@ def draft(paths):
                 lines += [f"**{who}** {stamp}", ""]
                 lines.extend("    " + row for row in text.splitlines())
                 lines.append("")
-    if not count:
+    if not count or not any(row.startswith("**User**") for row in lines):
         raise ValueError("No project turns found")
     return "\n".join(lines)
 

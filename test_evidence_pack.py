@@ -35,3 +35,18 @@ def test_unrelated_session(tmp_path):
     file.write_text(json.dumps(dict(type="session_meta", payload={"cwd": str(tmp_path)})))
     with pytest.raises(ValueError):
         list(turns(file))
+
+
+def test_response_only_log(tmp_path):
+    path = tmp_path / "visible.jsonl"
+    rows = [("session_meta", {"cwd": str(ROOT)}), ("event_msg", {"type": "task_started"})]
+    for role, phase, text in [("user", None, "<environment_context>hidden"),
+                              ("user", None, "question"), ("developer", None, "hidden"),
+                              ("assistant", "analysis", "hidden"), ("assistant", "final_answer", "answer")]:
+        kind = "output_text" if role == "assistant" else "input_text"
+        rows.append(("response_item", dict(type="message", role=role, phase=phase,
+                                           content=[dict(type=kind, text=text)])))
+    path.write_text("".join(json.dumps(dict(type=k, payload=v, timestamp="t")) + "\n"
+                            for k, v in rows), encoding="utf8")
+    turn, = turns(path)
+    assert [row[2] for row in turn["messages"]] == ["question", "answer"]
