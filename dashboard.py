@@ -1,4 +1,4 @@
-﻿"""Loopback-only review dashboard for the fixed ChangeProof demo."""
+"""Loopback-only review dashboard for the fixed ChangeProof demo."""
 import json
 import subprocess
 import sys
@@ -7,6 +7,54 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from evaluation.additional import evaluate, replay as run_fixture
+from verify import REVISIONS, TEST, blob
+from analyze import report
+from repair import SERVICE
+
+
+def scenario_run(key):
+    start = time.monotonic()
+    analysis = report()
+    analysis.pop("tests_executed", None)
+    analysis.pop("candidate")
+    analysis["potential_incompatibilities"] = []
+    result = dict(scenario=key, analysis=analysis, mode="local-reviewed-only",
+                  decision="Inconclusive", runs={})
+    runs = result["runs"]
+    if key == "changed_value":
+        ref = REVISIONS["baseline"]
+        original = blob(ref, SERVICE).decode()
+        tests = blob(ref, TEST)
+        runs["baseline"] = run_fixture(original, tests)
+        if runs["baseline"].get("passed") == 5:
+            candidate = original.replace('name="Demo User"', 'name="Unknown"')
+            runs["candidate"] = run_fixture(candidate, tests)
+            if runs["candidate"].get("checks", {}).get("test_users_contract"):
+                result.update(decision="Blocked", reason="The response shape is unchanged, but the name assertion failed. Manual investigation required.")
+    else:
+        data = evaluate(key)
+        runs["baseline"] = data["baseline"]
+        row = data["scenarios"].get(key, {})
+        for stage in ("candidate", "repaired"):
+            if stage in row:
+                runs[stage] = row[stage]
+        result["decision"] = row.get("decision", "Inconclusive")
+        if "strategy" in row:
+            result["model"] = dict(input=row["input"], strategy=row["strategy"], calls=1)
+        if "patch" in row:
+            result.update(patch=row["patch"], proposal={"path": SERVICE})
+    if result["decision"] == "Inconclusive":
+        result["error"] = "Required evidence incomplete. Inspect the test logs."
+    return dict(report=result, date=datetime.now(timezone.utc).isoformat(),
+                seconds=round(time.monotonic()-start, 2))
+
+
+def metrics():
+    def summary(name):
+        return json.loads((ROOT / "evaluation" / name).read_bytes())["summary"]
+    return {"before": summary("before.json"), "after": summary("results.json")}
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
@@ -46,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         assets = {"/": ("dashboard.html", "text/html"), "/dashboard.js": ("dashboard.js", "text/javascript")}
+        if self.path == "/metrics":
+            return self.send(metrics())
         if self.path == "/latest":
             try:
                 return self.send(snapshot())
@@ -62,10 +112,13 @@ class Handler(BaseHTTPRequestHandler):
                 or self.headers.get("Origin") != "http://" + host
                 or self.headers.get("X-ChangeProof") != "demo"):
             return self.send_error(403)
+        scenario = self.headers.get("X-Scenario", "rename")
+        if scenario not in ("rename", "required_query", "moved_route", "changed_value"):
+            return self.send_error(400)
         if not LOCK.acquire(False):
             return self.send({"error": "A run is already active"}, status=409)
         try:
-            self.send(replay())
+            self.send(replay() if scenario == "rename" else scenario_run(scenario))
         except (OSError, ValueError, subprocess.SubprocessError, KeyError):
             self.send({"error": "Execution failed. Showing previous evidence."}, status=500)
         finally:

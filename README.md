@@ -47,7 +47,7 @@ does not execute tests. A removal signals a risk even if another field
 appears with the same type. It cannot prove a rename. The rules cover
 ordinary JSON object and array schemas, local schema references, required
 inputs, types and removed routes, methods, status codes and media types.
-Composition, enum constraints and dynamic service calls are outside scope.
+Composition, complex schema combinations and dynamic service calls are outside scope.
 Edges point from consumer to provider. Reverse traversal uses shortest
 distance. A missing declared path leaves runtime impact unknown.
 
@@ -99,9 +99,9 @@ Exit codes are 0 for verified repair, 1 for blocked and 2 for inconclusive.
 
 After setting up Python above, run `& $pythonPath dashboard.py` and open
 http://127.0.0.1:8765/ in your browser. Stop the server with Ctrl+C.
-New analysis replays only the pinned Users demo in local reviewed mode.
+New analysis offers a field rename, endpoint move, required query and unexpected name value. The last three use generated fixtures based on the pinned baseline. See [DEMO.md](DEMO.md) for the presentation walkthrough.
 This mode requires .deps and both Git revisions. It has no container isolation.
-A run replaces repair_evidence.json. Only dashboard-initiated runs record
+The rename run replaces repair_evidence.json. Only dashboard-initiated runs record
 total duration in browser history. Up to 15 reports and local review choices
 are kept in this browser. Export a report to keep the evidence and review
 together. A decision in the UI does not apply a patch or authorize a release.

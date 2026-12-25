@@ -39,3 +39,22 @@ def test_local_only(client, monkeypatch):
         data = response.read()
         if status == 200:
             assert json.loads(data)["test"]
+
+def test_unsupported_scenario(client):
+    client.request("POST", "/run", headers={"Origin": f"http://127.0.0.1:{client.port}",
+                                            "X-ChangeProof": "demo", "X-Scenario": "../other"})
+    assert client.getresponse().status == 400
+
+
+def test_changed_value_stays_blocked():
+    result = dashboard.scenario_run("changed_value")["report"]
+    assert result["decision"] == "Blocked"
+    assert result["runs"]["candidate"]["failed"] == 1
+    assert "patch" not in result and "repaired" not in result["runs"]
+
+
+def test_metrics(client):
+    client.request("GET", "/metrics")
+    result = json.loads(client.getresponse().read())
+    assert result["after"]["cases"] == 32
+    assert result["after"]["model_calls"] == 15

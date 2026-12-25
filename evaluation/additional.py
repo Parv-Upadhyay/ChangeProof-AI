@@ -73,7 +73,7 @@ def replay(source, tests, scenario=None):
         return execute(folder, True, versioned=bool(scenario))
 
 
-def evaluate():
+def evaluate(selected=None):
     revision = REVISIONS["baseline"]
     source = blob(revision, SERVICE).decode()
     tests = blob(revision, TEST)
@@ -84,6 +84,8 @@ def evaluate():
         return result
     model = json.loads((ROOT / "changeproof_model.json").read_bytes())
     for name, case in SCENARIOS.items():
+        if selected and name != selected:
+            continue
         if source.count(case["old"]) != 1:
             raise ValueError("Unexpected baseline")
         candidate = source.replace(case["old"], case["candidate"])

@@ -26,7 +26,7 @@ isolation. The moved route retains /members and restores /users. The
 required region parameter becomes optional. The same five pinned tests
 run before and after. Three extra checks exercise the added behavior.
 The model receives a diagnostic built from the observed status and known
-fixture change. Only fixed templates can run. These cases are CLI-only.
+fixture change. Only fixed templates can run. The dashboard can also run each case separately.
 
 The classifier includes a context-word guard tuned after inspecting the
 15 probes. The results describe development performance on this set.
