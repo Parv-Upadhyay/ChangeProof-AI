@@ -1,3 +1,4 @@
+const hosted=document.body.dataset.hosted==='true';
 function welcome(){
  const descriptions=['Trace two failed consumers and review a versioned repair.','Restore the old route while keeping its replacement.','Check how a required input affects existing clients.','See why passing schema checks cannot guarantee correct data.'];
  return `<article class="welcome"><div class="eyebrow">Local release lab ? Synthetic checkout</div><h1>Will this API change break checkout?</h1><p>Choose a scenario to run trusted tests and inspect the evidence. Every proposed repair needs human review.</p><div class="space"><a href="/playground">Compare your own OpenAPI files ?</a></div></article><div class="choices">${Object.entries(scenarios).map(([key,detail],i)=>`<button data-case="${key}"><span>0${i+1} / ${i===3?'Manual review':'Repair demo'}</span>${detail[0]}<small>${descriptions[i]}</small></button>`).join('')}</div>`
@@ -41,6 +42,7 @@ function persist(){
 }
 function accept(x){
  current=records.find(y=>y.date===x.date);
+
  if(!current){current=x;records.unshift(x);records.length=Math.min(records.length,15);persist()}
  tab=0;node='users';render()
 }
@@ -94,9 +96,10 @@ function historyView(){
 }
 function render(){
  $('#download').disabled=!current;
+ if(!current && hosted){$('#app').textContent='No recorded report available.';return}
  if(!current){$('#app').innerHTML=welcome();return}
  const r=current.report,ok=r.decision==='Repaired, ready for review'&&r.runs.repaired?.passed===8;
- $('#app').innerHTML=`<div class="row"><div><div class="eyebrow">E-commerce API / Release review</div><h1>${info(r)[0]}</h1></div>${tag(current.review||'Pending review')}</div>
+ $('#app').innerHTML=`<div class="row"><div><div class="eyebrow">${hosted?'Recorded demo / Release review':'E-commerce API / Release review'}</div><h1>${info(r)[0]}</h1></div>${tag(current.review||'Pending review')}</div>
  <div class="actions muted"><code>4c9d9e2 → ${r.scenario?"generated fixture":"cf6a606"}</code> ${stamp(current)} · ${current.seconds?esc(current.seconds)+' s total':'Duration unavailable'} · ${esc(r.mode)}</div>
  <nav>${tabs.map((t,i)=>`<button class="${i===tab?'active':''}" data-tab="${i}">${t}</button>`).join('')}</nav>
  <article class="banner row ${ok?'verified':r.decision==='Blocked'?'blocked':''}"><div><div class="eyebrow">Release decision</div><h2>${esc(r.decision)}</h2><p class="muted">${esc(r.error||r.reason||(ok?'The candidate remains blocked. The proposed fix passed all eight checks.':'Review the recorded checks before proceeding.'))}</p></div>
@@ -117,12 +120,12 @@ $('#new').onclick=()=>$('dialog').showModal();
 $('#cancel').onclick=()=>$('dialog').close();
 async function load(run){
  $('#new').disabled=true;
- $('#notice').textContent=run?'Running local verification. Previous evidence remains visible.':'Loading evidence…';
+ $('#notice').textContent=run&&!hosted?'Running local verification. Previous evidence remains visible.':'Loading evidence…';
  try{
  const response=await fetch(run?'/run':'/latest',run?{method:'POST',headers:{'X-ChangeProof':'demo','X-Scenario':$('#scenario').value}}:{});
  const x=await response.json();if(!response.ok)throw Error(x.error);
  $('#notice').textContent='';
- if(x && (run||!current||x.date>current.date))accept(x);else render()
+ if(x && (hosted||run||!current||x.date>current.date))accept(x);else render()
  }catch(e){$('#notice').textContent=e.message;render()}finally{$('#new').disabled=false}
 }
 $('#run').onclick=()=>{$('dialog').close();load(true)};

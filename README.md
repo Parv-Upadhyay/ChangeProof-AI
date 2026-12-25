@@ -186,3 +186,12 @@ claiming container verification. Dashboard scenarios still run on the host.
 The builder writes ChangeProof-demo.zip.sha256 next to the ZIP. Compare the
 digest with Get-FileHash in PowerShell before sharing. Text files are packaged
 with LF endings. Historical fixture bytes are preserved exactly.
+
+## Hosted demo
+
+Vercel serves the FastAPI application in app.py with Python 3.12.
+The dashboard presents recorded results for the four synthetic scenarios.
+The hosted playground sends JSON to the server for a live static comparison
+with a combined limit of 512 KiB. Use public or synthetic contracts only.
+For fresh test execution or local-only comparisons, use the downloadable
+release. The public app does not expose the test runner.

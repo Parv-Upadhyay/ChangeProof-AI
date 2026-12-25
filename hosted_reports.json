@@ -1,0 +1,387 @@
+{
+  "runs": {
+    "rename": {
+      "report": {
+        "mode": "Recorded local verification",
+        "decision": "Repaired, ready for review",
+        "runs": {
+          "baseline": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 5,
+            "failed": 0
+          },
+          "candidate": {
+            "exit_code": 1,
+            "checks": {
+              "test_users_contract": "trusted_tests\\test_services.py:10: in test_users_contract\n    assert result.json() == {\"user_id\": \"U123\", \"name\": \"Demo User\"}\nE   AssertionError: assert {'customer_id...: 'Demo User'} == {'name': 'Dem...r_id': 'U123'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Left contains 1 more item:\nE     {'customer_id': 'U123'}\nE     Right contains 1 more item:\nE     {'user_id': 'U123'}\nE     Use -v to get more diff",
+              "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 201\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+              "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 200\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 2,
+            "failed": 3
+          },
+          "repaired": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null,
+              "test_contracts": null,
+              "test_customer": null,
+              "test_unknown_customer": null
+            },
+            "passed": 8,
+            "failed": 0
+          }
+        },
+        "analysis": {
+          "baseline": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+          "candidate": "cf6a606af6df2334d785137415be58552605102c",
+          "potential_incompatibilities": [
+            {
+              "rule": "required_response_field_removed",
+              "location": "GET /users/{uid} response 200 application/json.user_id",
+              "old": {
+                "title": "User Id",
+                "type": "string"
+              },
+              "new": null
+            }
+          ],
+          "declared_dependencies": {
+            "provider": "users",
+            "edges": [
+              {
+                "consumer": "orders",
+                "provider": "users",
+                "source": "manifest"
+              },
+              {
+                "consumer": "payments",
+                "provider": "users",
+                "source": "manifest"
+              }
+            ],
+            "direct": [
+              "orders",
+              "payments"
+            ],
+            "transitive": [],
+            "no_declared_path": []
+          }
+        },
+        "test_sha256": "c3df9a6c51b335124d4693ab7c800516e71a65a982d5f66669a31c6110b5545c",
+        "candidate_decision": "Blocked",
+        "model": {
+          "sha256": "14b455cd3da48e3c31dfa5accb107bfa0b71b1aa08ac4713e395ae7c3954830d",
+          "input": "Users response missing user_id",
+          "strategy": "restore_response_field",
+          "calls": 1
+        },
+        "proposal": {
+          "path": "demo/services.py",
+          "edits": [
+            [
+              "    customer_id: str",
+              "    user_id: str\n    name: str\n\n\nclass Customer(BaseModel):\n    customer_id: str"
+            ],
+            [
+              "    return User(customer_id=uid, name=\"Demo User\")",
+              "    return User(user_id=uid, name=\"Demo User\")\n\n\n@users.get(\"/v2/users/{uid}\")\ndef lookup_v2(uid: str) -> Customer:\n    user = lookup(uid)\n    return Customer(customer_id=user.user_id, name=user.name)"
+            ]
+          ],
+          "source_sha256": "e3fe49965ecf956cc0201a1294d7531c3563da858e9d98de6ba593dc76a4f164"
+        },
+        "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -4,6 +4,11 @@\n \n \n class User(BaseModel):\n+    user_id: str\n+    name: str\n+\n+\n+class Customer(BaseModel):\n     customer_id: str\n     name: str\n \n@@ -17,7 +22,13 @@\n def lookup(uid: str) -> User:\n     if uid != \"U123\":\n         raise HTTPException(404, \"Unknown user\")\n-    return User(customer_id=uid, name=\"Demo User\")\n+    return User(user_id=uid, name=\"Demo User\")\n+\n+\n+@users.get(\"/v2/users/{uid}\")\n+def lookup_v2(uid: str) -> Customer:\n+    user = lookup(uid)\n+    return Customer(customer_id=user.user_id, name=user.name)\n \n \n def resolve_identity(uid: str) -> str:\n"
+      },
+      "date": "2026-12-25T09:39:18.079352+00:00",
+      "seconds": 5.34
+    },
+    "moved_route": {
+      "report": {
+        "scenario": "moved_route",
+        "analysis": {
+          "baseline": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+          "potential_incompatibilities": [],
+          "declared_dependencies": {
+            "provider": "users",
+            "edges": [
+              {
+                "consumer": "orders",
+                "provider": "users",
+                "source": "manifest"
+              },
+              {
+                "consumer": "payments",
+                "provider": "users",
+                "source": "manifest"
+              }
+            ],
+            "direct": [
+              "orders",
+              "payments"
+            ],
+            "transitive": [],
+            "no_declared_path": []
+          }
+        },
+        "mode": "Recorded local verification",
+        "decision": "Repaired, ready for review",
+        "runs": {
+          "baseline": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 5,
+            "failed": 0
+          },
+          "candidate": {
+            "exit_code": 1,
+            "checks": {
+              "test_users_contract": "trusted_tests\\test_services.py:9: in test_users_contract\n    assert result.status_code == 200\nE   assert 404 == 200\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+              "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Unknown user\"}\nE   assert 404 == 201\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+              "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Unknown user\"}\nE   assert 404 == 200\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 2,
+            "failed": 3
+          },
+          "repaired": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null,
+              "test_new_lookup": null,
+              "test_new_unknown": null,
+              "test_openapi": null
+            },
+            "passed": 8,
+            "failed": 0
+          }
+        },
+        "model": {
+          "input": "404 route not found GET /users",
+          "strategy": "restore_endpoint",
+          "calls": 1
+        },
+        "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -13,6 +13,7 @@\n payments = FastAPI(title=\"Payments\")\n \n \n+@users.get(\"/users/{uid}\")\n @users.get(\"/members/{uid}\")\n def lookup(uid: str) -> User:\n     if uid != \"U123\":\n",
+        "proposal": {
+          "path": "demo/services.py"
+        }
+      },
+      "date": "2026-12-25T09:39:22.735412+00:00",
+      "seconds": 4.64
+    },
+    "required_query": {
+      "report": {
+        "scenario": "required_query",
+        "analysis": {
+          "baseline": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+          "potential_incompatibilities": [],
+          "declared_dependencies": {
+            "provider": "users",
+            "edges": [
+              {
+                "consumer": "orders",
+                "provider": "users",
+                "source": "manifest"
+              },
+              {
+                "consumer": "payments",
+                "provider": "users",
+                "source": "manifest"
+              }
+            ],
+            "direct": [
+              "orders",
+              "payments"
+            ],
+            "transitive": [],
+            "no_declared_path": []
+          }
+        },
+        "mode": "Recorded local verification",
+        "decision": "Repaired, ready for review",
+        "runs": {
+          "baseline": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 5,
+            "failed": 0
+          },
+          "candidate": {
+            "exit_code": 1,
+            "checks": {
+              "test_users_contract": "trusted_tests\\test_services.py:9: in test_users_contract\n    assert result.status_code == 200\nE   assert 422 == 200\nE    +  where 422 = <Response [422 Unprocessable Entity]>.status_code",
+              "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 201\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+              "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 200\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+              "test_unknown_user[app0-/orders]": "trusted_tests\\test_services.py:27: in test_unknown_user\n    assert client.post(path + \"/unknown\").status_code == 404\nE   AssertionError: assert 502 == 404\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code\nE    +    where <Response [502 Bad Gateway]> = post(('/orders' + '/unknown'))\nE    +      where post = <starlette.testclient.TestClient object at [address]>.post",
+              "test_unknown_user[app1-/payments]": "trusted_tests\\test_services.py:27: in test_unknown_user\n    assert client.post(path + \"/unknown\").status_code == 404\nE   AssertionError: assert 502 == 404\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code\nE    +    where <Response [502 Bad Gateway]> = post(('/payments' + '/unknown'))\nE    +      where post = <starlette.testclient.TestClient object at [address]>.post"
+            },
+            "passed": 0,
+            "failed": 5
+          },
+          "repaired": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null,
+              "test_new_lookup": null,
+              "test_new_unknown": null,
+              "test_openapi": null
+            },
+            "passed": 8,
+            "failed": 0
+          }
+        },
+        "model": {
+          "input": "422 required query parameter region",
+          "strategy": "relax_request_requirement",
+          "calls": 1
+        },
+        "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -14,7 +14,7 @@\n \n \n @users.get(\"/users/{uid}\")\n-def lookup(uid: str, region: str) -> User:\n+def lookup(uid: str, region: str | None = None) -> User:\n     if uid != \"U123\":\n         raise HTTPException(404, \"Unknown user\")\n     return User(user_id=uid, name=\"Demo User\")\n",
+        "proposal": {
+          "path": "demo/services.py"
+        }
+      },
+      "date": "2026-12-25T09:39:27.354443+00:00",
+      "seconds": 4.61
+    },
+    "changed_value": {
+      "report": {
+        "scenario": "changed_value",
+        "analysis": {
+          "baseline": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+          "potential_incompatibilities": [],
+          "declared_dependencies": {
+            "provider": "users",
+            "edges": [
+              {
+                "consumer": "orders",
+                "provider": "users",
+                "source": "manifest"
+              },
+              {
+                "consumer": "payments",
+                "provider": "users",
+                "source": "manifest"
+              }
+            ],
+            "direct": [
+              "orders",
+              "payments"
+            ],
+            "transitive": [],
+            "no_declared_path": []
+          }
+        },
+        "mode": "Recorded local verification",
+        "decision": "Blocked",
+        "runs": {
+          "baseline": {
+            "exit_code": 0,
+            "checks": {
+              "test_users_contract": null,
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 5,
+            "failed": 0
+          },
+          "candidate": {
+            "exit_code": 1,
+            "checks": {
+              "test_users_contract": "trusted_tests\\test_services.py:10: in test_users_contract\n    assert result.json() == {\"user_id\": \"U123\", \"name\": \"Demo User\"}\nE   AssertionError: assert {'name': 'Unk...r_id': 'U123'} == {'name': 'Dem...r_id': 'U123'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Differing items:\nE     {'name': 'Unknown'} != {'name': 'Demo User'}\nE     Use -v to get more diff",
+              "test_consumer[app0-/orders-201-extra0]": null,
+              "test_consumer[app1-/payments-200-extra1]": null,
+              "test_unknown_user[app0-/orders]": null,
+              "test_unknown_user[app1-/payments]": null
+            },
+            "passed": 4,
+            "failed": 1
+          }
+        },
+        "reason": "The response shape is unchanged, but the name assertion failed. Manual investigation required."
+      },
+      "date": "2026-12-25T09:39:30.711651+00:00",
+      "seconds": 3.36
+    }
+  },
+  "metrics": {
+    "before": {
+      "cases": 32,
+      "breaking": 19,
+      "true_positive": 16,
+      "precision": 0.9411764705882353,
+      "recall": 0.8421052631578947,
+      "false_positive_rate": 0.07692307692307693,
+      "median_ms": 0.07455,
+      "p95_ms": 0.131,
+      "model_correct": 11,
+      "model_calls": 15,
+      "external_api_calls": 0,
+      "replay_seconds": 4.763864599983208,
+      "replay_decision": "Repaired, ready for review",
+      "replay_model_calls": 1
+    },
+    "after": {
+      "cases": 32,
+      "breaking": 19,
+      "true_positive": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0,
+      "median_ms": 0.055349999999999996,
+      "p95_ms": 0.2133,
+      "model_correct": 12,
+      "model_calls": 15,
+      "external_api_calls": 0,
+      "replay_seconds": 4.730042900075205,
+      "replay_decision": "Repaired, ready for review",
+      "replay_model_calls": 1
+    },
+    "first": {
+      "correct": 100,
+      "cases": 120,
+      "missed": 20,
+      "operations": 20
+    },
+    "repeat": {
+      "correct": 120,
+      "cases": 120,
+      "missed": 0,
+      "operations": 20
+    }
+  }
+}

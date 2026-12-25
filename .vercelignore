@@ -1,0 +1,8 @@
+private-evidence/
+.deps/
+.venv/
+dist/
+.pytest_cache/
+__pycache__/
+evidence.json
+repair_evidence.json
