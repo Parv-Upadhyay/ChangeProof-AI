@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 
 class User(BaseModel):
-    user_id: str
+    customer_id: str
     name: str
 
 
@@ -17,7 +17,7 @@ payments = FastAPI(title="Payments")
 def lookup(uid: str) -> User:
     if uid != "U123":
         raise HTTPException(404, "Unknown user")
-    return User(user_id=uid, name="Demo User")
+    return User(customer_id=uid, name="Demo User")
 
 
 def resolve_identity(uid: str) -> str:
