@@ -49,3 +49,19 @@ def test_container_policy(tmp_path, monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", simulate)
     assert "78" in verify.execute(tmp_path, False)["error"]
+
+
+def test_checkout_line_endings(tmp_path, monkeypatch):
+    import build_release
+    monkeypatch.setattr(build_release, "ROOT", tmp_path)
+    monkeypatch.setattr(build_release, "FILES", ["example.md"])
+    archives = []
+    for i, newline in enumerate((b"\r\n", b"\n")):
+        (tmp_path / "example.md").write_bytes(b"example" + newline)
+        target = tmp_path / f"release{i}.zip"
+        build(target)
+        with zipfile.ZipFile(target) as package:
+            for revision, name in verify.DIGESTS:
+                assert package.read(f"fixtures/{revision}/{name}") == verify.blob(revision, name)
+        archives.append(target.read_bytes())
+    assert archives[0] == archives[1]

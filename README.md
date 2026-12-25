@@ -177,3 +177,7 @@ no-new-privileges, read-only mounts, network interfaces and absence of the
 Docker socket before testing. Policy failure exits with code 78. Hosted Linux
 verification is configured in the workflow. Check its actual result before
 claiming container verification. Dashboard scenarios still run on the host.
+
+The builder writes ChangeProof-demo.zip.sha256 next to the ZIP. Compare the
+digest with Get-FileHash in PowerShell before sharing. Text files are packaged
+with LF endings. Historical fixture bytes are preserved exactly.

@@ -24,7 +24,9 @@ def write_entry(archive, name, data):
 def build(output):
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in FILES:
-            write_entry(archive, name, (ROOT / name).read_bytes())
+            # Normalize checkout text only. Pinned Git objects must stay byte-exact.
+            data = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+            write_entry(archive, name, data)
         for revision, name in DIGESTS:
             write_entry(archive, f"fixtures/{revision}/{name}", blob(revision, name))
 
@@ -34,4 +36,6 @@ if __name__ == "__main__":
     folder.mkdir(exist_ok=True)
     output = folder / "ChangeProof-demo.zip"
     build(output)
-    print(output.name, hashlib.sha256(output.read_bytes()).hexdigest())
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    output.with_suffix(".zip.sha256").write_bytes(f"{digest}  {output.name}\n".encode("ascii"))
+    print(output.name, digest)
