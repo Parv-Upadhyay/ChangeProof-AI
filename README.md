@@ -140,3 +140,19 @@ Before release, preserve both main and candidate/rename and the
 fixture-baseline tag. A source-only ZIP lacks the Git objects used for
 replay. The workflow requires a full checkout. It runs tests and the
 three supported repair examples on pushes and pull requests to main.
+
+### Response repair preview
+
+Choose Rename a response field and Compare contracts in the playground.
+For a single removed required scalar and one matching addition on a top-level
+JSON success response, the local classifier evaluates a generated diagnostic.
+If it selects field restoration, deterministic code proposes a JSON Patch
+against the raw candidate OpenAPI document, keeping the new field. The
+comparator checks an in-memory copy. Shared components are guarded with
+a test operation and expanded for that response only. Review the patch
+against the original input before use. It can contain schema examples.
+
+This is a design proposal. Verify field semantics and strict clients before
+implementation. The pinned Users test requires an exact response, so adding
+both keys would fail that test. The executable demo uses a separate v2 route.
+No imported code runs, and no source file is changed by the preview.

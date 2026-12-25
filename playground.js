@@ -1,4 +1,4 @@
-﻿const el=id=>document.getElementById(id);
+const el=id=>document.getElementById(id);
 const keys=['baseline','candidate'];
 const pretty=value=>JSON.stringify(value,null,2);
 let report,revision=0;
@@ -58,6 +58,25 @@ function sample(){
 el('example').onclick=sample;
 el('clear').onclick=()=>{keys.forEach(k=>el(k).value='');reset()};
 el('copy').onclick=()=>{el('candidate').value=el('baseline').value;reset()};
+function renderPreview(out,preview){
+ if(!preview)return;
+ const card=add(out,'article','');
+ if(preview.status!=='preview'){
+   add(card,'h3','Manual review');
+   add(card,'p',preview.reason);
+   return;
+ }
+ add(card,'h3','Proposed contract change');
+ add(card,'p','Restore '+preview.original+' alongside '+preview.replacement+'. Confirm they represent the same value and that clients accept both keys.');
+ add(card,'code','Local classifier ? '+preview.strategy);
+ add(card,'p','Static findings after preview: '+preview.static_findings_after+'. No runtime tests ran. The service still needs an implementation change.');
+ const detail=add(card,'details','');
+ add(detail,'summary','Inspect JSON Patch');
+ add(detail,'pre',pretty(preview.patch));
+ add(card,'p','Targets the raw candidate OpenAPI document. A shared schema reference is expanded only for this response.');
+ const button=add(card,'button','Download JSON Patch');
+ button.onclick=()=>saveJSON(preview.patch,'response-preview.patch.json');
+}
 function display(data){
  report=data;
  el('export').hidden=false;
@@ -66,6 +85,7 @@ function display(data){
  el('status').textContent=n?n+' potential incompatibilit'+(n===1?'y':'ies'):'No risks detected by supported rules';
  add(out,'p','Operations: '+data.baseline_operations+' → '+data.candidate_operations+' · Added: '+data.added_operations);
  for(const warning of data.warnings)add(out,'p',warning);
+ renderPreview(out,data.preview);
  for(const f of data.findings){
    const card=add(out,'article','');
    add(card,'h2',f.rule.replaceAll('_',' '));
@@ -100,10 +120,12 @@ el('compare').onclick=async()=>{
  finally{el('compare').disabled=false}
 };
 el('export').onclick=()=>{
- if(!report)return;
+ if(report)saveJSON(report,'contract-findings.json');
+};
+function saveJSON(value,name){
  const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([pretty(report)],{type:'application/json'}));
- link.download='contract-findings.json';
+ link.href=URL.createObjectURL(new Blob([pretty(value)],{type:'application/json'}));
+ link.download=name;
  link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };

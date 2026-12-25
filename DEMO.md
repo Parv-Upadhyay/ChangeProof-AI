@@ -34,3 +34,7 @@ or add a required query parameter. Show the location and old/new values.
 Copy baseline to candidate and compare again to clear the finding.
 Explain that this works on new JSON contracts and provides static predictions.
 The separate four service scenarios demonstrate what executed evidence adds.
+
+For a field rename, inspect the downloaded JSON Patch. Ask whether old clients
+would accept an additional field. Show the exact-response assertion in the
+Users fixture and why the tested repair instead keeps two versioned routes.

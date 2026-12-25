@@ -1,8 +1,9 @@
-﻿"""Static OpenAPI comparison for the local playground. No imports from input."""
+"""Static OpenAPI comparison for the local playground. No imports from input."""
 import json
 import sys
 from hashlib import sha256
 
+from response_preview import preview
 from analyze import compare, METHODS, resolve
 
 
@@ -64,7 +65,7 @@ def inspect(raw):
     changes = compare(*docs, budget=12000)
     operations = [set((p, m) for p, route in d["paths"].items() if p.startswith("/")
                       for m in METHODS.intersection(route)) for d in docs]
-    return dict(findings=changes, warnings=sorted(warnings), tests_executed=False,
+    return dict(preview=preview(*docs, changes), findings=changes, warnings=sorted(warnings), tests_executed=False,
                 scope="Static comparison only. No service execution or release approval.",
                 fingerprints=ids, baseline_operations=len(operations[0]),
                 candidate_operations=len(operations[1]), added_operations=len(operations[1]-operations[0]))
