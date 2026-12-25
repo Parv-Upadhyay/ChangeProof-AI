@@ -9,7 +9,7 @@ Start with a clean working tree.
 ```powershell
 uv pip install --python 3.12 --target .deps -r requirements.txt
 $env:PYTHONPATH="$PWD\.deps"
-$pythonPath = uv python find 3.12
+$pythonPath = uv python find --system 3.12
 git switch main
 & $pythonPath -m pytest -q trusted_tests
 git switch candidate/rename
@@ -23,6 +23,30 @@ and both consumer happy paths to fail (HTTP 502). Both unknown-user checks
 should still pass. Compare with git diff fixture-baseline candidate/rename.
 
 The project specification is ChangeProof_AI_Project_Blueprint.md.
-Review the fixture before adding contract analysis. If model training is needed,
+If model training is needed,
 provide a Colab notebook and pause until the user returns the trained model
 and explicitly says to continue. Never train locally.
+
+## Contract analysis
+
+From main, run `python analyze.py` with Python 3.12. The JSON report uses
+checked-in Users OpenAPI snapshots and the service manifest. No packages
+or running services are needed for this comparison. With the PowerShell
+environment above, use these commands to refresh and verify the fixture.
+
+```powershell
+$pythonPath = uv python find --system 3.12
+& $pythonPath export_demo.py
+& $pythonPath analyze.py
+& $pythonPath -m pytest -q trusted_tests test_analysis.py
+```
+
+The exporter runs only the two reviewed historical service files and needs
+local Git history. Keep it restricted to trusted fixtures. The analyzer
+does not execute tests. A removal signals a risk even if another field
+appears with the same type. It cannot prove a rename. The rules cover
+ordinary JSON object and array schemas, local schema references, required
+inputs, types and removed routes, methods, status codes and media types.
+Composition, enum constraints and dynamic service calls are outside scope.
+Edges point from consumer to provider. Reverse traversal uses shortest
+distance. A missing declared path leaves runtime impact unknown.
