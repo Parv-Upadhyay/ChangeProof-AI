@@ -1,0 +1,562 @@
+{
+  "version": 1,
+  "revision": "a4ad783bbf8e0ad0f734f19e2277061797c2ebd8",
+  "python": "3.12.14",
+  "system": "Windows",
+  "scope": "Synthetic contract flags and separate classifier probes. Only users-rename supports replay.",
+  "summary": {
+    "cases": 32,
+    "breaking": 19,
+    "true_positive": 19,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0,
+    "median_ms": 0.055349999999999996,
+    "p95_ms": 0.2133,
+    "model_correct": 12,
+    "model_calls": 15,
+    "external_api_calls": 0,
+    "replay_seconds": 4.730042900075205,
+    "replay_decision": "Repaired, ready for review",
+    "replay_model_calls": 1
+  },
+  "contracts": [
+    {
+      "case": "users-rename",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "required_response_field_removed",
+          "location": "GET /users/{uid} response 200 application/json.user_id",
+          "old": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "route removal",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "route_removed",
+          "location": "/accounts",
+          "old": [
+            "post"
+          ],
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "method removal",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "method_removed",
+          "location": "POST /accounts",
+          "old": "post",
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "status replacement",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "status_removed",
+          "location": "POST /accounts response 200",
+          "old": "200",
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "media replacement",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "media_removed",
+          "location": "POST /accounts response 200 application/json",
+          "old": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "tags"
+              ]
+            }
+          },
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "missing id",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "required_response_field_removed",
+          "location": "POST /accounts response 200 application/json.id",
+          "old": {
+            "type": "string"
+          },
+          "new": null
+        }
+      ]
+    },
+    {
+      "case": "optional name",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "response_field_optional",
+          "location": "POST /accounts response 200 application/json.name",
+          "old": true,
+          "new": false
+        }
+      ]
+    },
+    {
+      "case": "numeric id",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "type_changed",
+          "location": "POST /accounts response 200 application/json.id",
+          "old": "string",
+          "new": "integer"
+        }
+      ]
+    },
+    {
+      "case": "nested tag type",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "type_changed",
+          "location": "POST /accounts response 200 application/json.tags[]",
+          "old": "string",
+          "new": "number"
+        }
+      ]
+    },
+    {
+      "case": "response array",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "type_changed",
+          "location": "POST /accounts response 200 application/json",
+          "old": "object",
+          "new": "array"
+        }
+      ]
+    },
+    {
+      "case": "body required",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "body_required",
+          "location": "POST /accounts",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "case": "query required",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "parameter_required",
+          "location": "POST /accounts query.limit",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "case": "query type",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "type_changed",
+          "location": "POST /accounts query.limit",
+          "old": "integer",
+          "new": "boolean"
+        }
+      ]
+    },
+    {
+      "case": "request type",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "type_changed",
+          "location": "POST /accounts request application/json.name",
+          "old": "string",
+          "new": "boolean"
+        }
+      ]
+    },
+    {
+      "case": "new required input",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "request_field_required",
+          "location": "POST /accounts request application/json.pin",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "case": "restrict input enum",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "enum_incompatible",
+          "location": "POST /accounts request application/json.name",
+          "old": null,
+          "new": [
+            "test"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "minimum input length",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "constraint_changed",
+          "location": "POST /accounts request application/json.id.minLength",
+          "old": null,
+          "new": 6
+        }
+      ]
+    },
+    {
+      "case": "positive limit",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "constraint_changed",
+          "location": "POST /accounts query.limit.minimum",
+          "old": null,
+          "new": 1
+        }
+      ]
+    },
+    {
+      "case": "require header",
+      "expected_breaking": true,
+      "flagged": true,
+      "findings": [
+        {
+          "rule": "parameter_required",
+          "location": "POST /accounts header.X-Trace",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "case": "refactor",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "new endpoint",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "new method",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "additional response field",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "optional input",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "optional header",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "relax input",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "response description",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "deprecated operation",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "reorder keys",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "input example",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "response format added",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    },
+    {
+      "case": "widen request number",
+      "expected_breaking": false,
+      "flagged": false,
+      "findings": []
+    }
+  ],
+  "classifier": [
+    {
+      "message": "Invoice response missing invoice_id",
+      "expected": "restore_response_field",
+      "predicted": "restore_response_field"
+    },
+    {
+      "message": "Expected key absent from JSON",
+      "expected": "restore_response_field",
+      "predicted": "restore_response_field"
+    },
+    {
+      "message": "Identifier no longer returned",
+      "expected": "restore_response_field",
+      "predicted": "restore_endpoint"
+    },
+    {
+      "message": "Balance expected integer got string",
+      "expected": "restore_response_type",
+      "predicted": "restore_response_type"
+    },
+    {
+      "message": "Wrong type for result",
+      "expected": "restore_response_type",
+      "predicted": "restore_response_type"
+    },
+    {
+      "message": "Amount arrived as text instead of decimal",
+      "expected": "restore_response_type",
+      "predicted": "manual_review"
+    },
+    {
+      "message": "Route not found GET /catalog",
+      "expected": "restore_endpoint",
+      "predicted": "restore_endpoint"
+    },
+    {
+      "message": "Method not allowed 405",
+      "expected": "restore_endpoint",
+      "predicted": "restore_endpoint"
+    },
+    {
+      "message": "Endpoint gone",
+      "expected": "restore_endpoint",
+      "predicted": "restore_endpoint"
+    },
+    {
+      "message": "Missing required query parameter",
+      "expected": "relax_request_requirement",
+      "predicted": "relax_request_requirement"
+    },
+    {
+      "message": "422 input requires email",
+      "expected": "relax_request_requirement",
+      "predicted": "relax_request_requirement"
+    },
+    {
+      "message": "Provide a postal code to continue",
+      "expected": "relax_request_requirement",
+      "predicted": "manual_review"
+    },
+    {
+      "message": "Timeout contacting search",
+      "expected": "manual_review",
+      "predicted": "manual_review"
+    },
+    {
+      "message": "Permission denied",
+      "expected": "manual_review",
+      "predicted": "manual_review"
+    },
+    {
+      "message": "502 from upstream",
+      "expected": "manual_review",
+      "predicted": "manual_review"
+    }
+  ],
+  "users_replay": {
+    "mode": "local-reviewed-only",
+    "decision": "Repaired, ready for review",
+    "runs": {
+      "baseline": {
+        "exit_code": 0,
+        "checks": {
+          "test_users_contract": null,
+          "test_consumer[app0-/orders-201-extra0]": null,
+          "test_consumer[app1-/payments-200-extra1]": null,
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null
+        },
+        "passed": 5,
+        "failed": 0
+      },
+      "candidate": {
+        "exit_code": 1,
+        "checks": {
+          "test_users_contract": "trusted_tests\\test_services.py:10: in test_users_contract\n    assert result.json() == {\"user_id\": \"U123\", \"name\": \"Demo User\"}\nE   AssertionError: assert {'customer_id...: 'Demo User'} == {'name': 'Dem...r_id': 'U123'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Left contains 1 more item:\nE     {'customer_id': 'U123'}\nE     Right contains 1 more item:\nE     {'user_id': 'U123'}\nE     Use -v to get more diff",
+          "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 201\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+          "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 200\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null
+        },
+        "passed": 2,
+        "failed": 3
+      },
+      "repaired": {
+        "exit_code": 0,
+        "checks": {
+          "test_users_contract": null,
+          "test_consumer[app0-/orders-201-extra0]": null,
+          "test_consumer[app1-/payments-200-extra1]": null,
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null,
+          "test_contracts": null,
+          "test_customer": null,
+          "test_unknown_customer": null
+        },
+        "passed": 8,
+        "failed": 0
+      }
+    },
+    "analysis": {
+      "baseline": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+      "candidate": "cf6a606af6df2334d785137415be58552605102c",
+      "potential_incompatibilities": [
+        {
+          "rule": "required_response_field_removed",
+          "location": "GET /users/{uid} response 200 application/json.user_id",
+          "old": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "new": null
+        }
+      ],
+      "declared_dependencies": {
+        "provider": "users",
+        "edges": [
+          {
+            "consumer": "orders",
+            "provider": "users",
+            "source": "manifest"
+          },
+          {
+            "consumer": "payments",
+            "provider": "users",
+            "source": "manifest"
+          }
+        ],
+        "direct": [
+          "orders",
+          "payments"
+        ],
+        "transitive": [],
+        "no_declared_path": []
+      }
+    },
+    "test_sha256": "c3df9a6c51b335124d4693ab7c800516e71a65a982d5f66669a31c6110b5545c",
+    "model": {
+      "sha256": "14b455cd3da48e3c31dfa5accb107bfa0b71b1aa08ac4713e395ae7c3954830d",
+      "input": "Users response missing user_id",
+      "strategy": "restore_response_field",
+      "calls": 1
+    },
+    "proposal": {
+      "path": "demo/services.py",
+      "edits": [
+        [
+          "    customer_id: str",
+          "    user_id: str\n    name: str\n\n\nclass Customer(BaseModel):\n    customer_id: str"
+        ],
+        [
+          "    return User(customer_id=uid, name=\"Demo User\")",
+          "    return User(user_id=uid, name=\"Demo User\")\n\n\n@users.get(\"/v2/users/{uid}\")\ndef lookup_v2(uid: str) -> Customer:\n    user = lookup(uid)\n    return Customer(customer_id=user.user_id, name=user.name)"
+        ]
+      ],
+      "source_sha256": "e3fe49965ecf956cc0201a1294d7531c3563da858e9d98de6ba593dc76a4f164"
+    },
+    "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -4,6 +4,11 @@\n \n \n class User(BaseModel):\n+    user_id: str\n+    name: str\n+\n+\n+class Customer(BaseModel):\n     customer_id: str\n     name: str\n \n@@ -17,7 +22,13 @@\n def lookup(uid: str) -> User:\n     if uid != \"U123\":\n         raise HTTPException(404, \"Unknown user\")\n-    return User(customer_id=uid, name=\"Demo User\")\n+    return User(user_id=uid, name=\"Demo User\")\n+\n+\n+@users.get(\"/v2/users/{uid}\")\n+def lookup_v2(uid: str) -> Customer:\n+    user = lookup(uid)\n+    return Customer(customer_id=user.user_id, name=user.name)\n \n \n def resolve_identity(uid: str) -> str:\n"
+  }
+}

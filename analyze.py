@@ -31,9 +31,24 @@ def compare(before, after):
         if pair in seen:
             return
         seen = seen | {pair}
-        if a.get("type") != b.get("type"):
+        # A request must still accept every previously valid input.
+        # A response must stay within the previously promised output range.
+        narrow, wide = (a, b) if request else (b, a)
+        numeric_subset = narrow.get("type") == "integer" and wide.get("type") == "number"
+        if a.get("type") != b.get("type") and not numeric_subset:
             record("type_changed", loc, a.get("type"), b.get("type"))
             return
+        if "enum" in wide and ("enum" not in narrow or any(
+                value not in wide["enum"] for value in narrow["enum"])):
+            record("enum_incompatible", loc, a.get("enum"), b.get("enum"))
+        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
+            if key not in wide:
+                continue
+            floor = key.startswith("min")
+            default = 0 if key in ("minLength", "minItems") else None
+            bound = narrow.get(key, default)
+            if bound is None or (bound < wide[key] if floor else bound > wide[key]):
+                record("constraint_changed", loc + "." + key, a.get(key), b.get(key))
         if "items" in a or "items" in b:
             fields(a.get("items", {}), b.get("items", {}), loc + "[]", request, seen)
         left, right = a.get("properties", {}), b.get("properties", {})
@@ -138,4 +153,3 @@ def report():
 
 if __name__ == "__main__":
     print(json.dumps(report(), indent=2))
-

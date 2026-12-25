@@ -32,7 +32,8 @@ def predict(model, message):
         raise ValueError("Invalid model")
     tokens = set(re.findall("[a-z0-9_]+", message.lower()))
     active = [i for i, word in enumerate(words) if word in tokens]
-    if not active:
+    # Context words alone do not identify a repair strategy.
+    if not any(words[i] not in {"a", "the", "from", "for", "in", "to", "on", "as", "of", "by"} for i in active):
         return "manual_review"
     scores = [b + sum(row[i] for i in active) for row, b in zip(weights, bias)]
     return LABELS[scores.index(max(scores))]

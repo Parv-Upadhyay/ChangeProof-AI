@@ -1,0 +1,84 @@
+{
+  "revision": "4c9d9e279ab658eea16eb74896583c27604b4fd2",
+  "mode": "local-reviewed-only",
+  "baseline": {
+    "exit_code": 0,
+    "checks": {
+      "test_users_contract": null,
+      "test_consumer[app0-/orders-201-extra0]": null,
+      "test_consumer[app1-/payments-200-extra1]": null,
+      "test_unknown_user[app0-/orders]": null,
+      "test_unknown_user[app1-/payments]": null
+    },
+    "passed": 5,
+    "failed": 0
+  },
+  "scenarios": {
+    "moved_route": {
+      "candidate": {
+        "exit_code": 1,
+        "checks": {
+          "test_users_contract": "trusted_tests\\test_services.py:9: in test_users_contract\n    assert result.status_code == 200\nE   assert 404 == 200\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+          "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Unknown user\"}\nE   assert 404 == 201\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+          "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Unknown user\"}\nE   assert 404 == 200\nE    +  where 404 = <Response [404 Not Found]>.status_code",
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null
+        },
+        "passed": 2,
+        "failed": 3
+      },
+      "decision": "Repaired, ready for review",
+      "input": "404 route not found GET /users",
+      "strategy": "restore_endpoint",
+      "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -13,6 +13,7 @@\n payments = FastAPI(title=\"Payments\")\n \n \n+@users.get(\"/users/{uid}\")\n @users.get(\"/members/{uid}\")\n def lookup(uid: str) -> User:\n     if uid != \"U123\":\n",
+      "repaired": {
+        "exit_code": 0,
+        "checks": {
+          "test_users_contract": null,
+          "test_consumer[app0-/orders-201-extra0]": null,
+          "test_consumer[app1-/payments-200-extra1]": null,
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null,
+          "test_new_lookup": null,
+          "test_new_unknown": null,
+          "test_openapi": null
+        },
+        "passed": 8,
+        "failed": 0
+      }
+    },
+    "required_query": {
+      "candidate": {
+        "exit_code": 1,
+        "checks": {
+          "test_users_contract": "trusted_tests\\test_services.py:9: in test_users_contract\n    assert result.status_code == 200\nE   assert 422 == 200\nE    +  where 422 = <Response [422 Unprocessable Entity]>.status_code",
+          "test_consumer[app0-/orders-201-extra0]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 201\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+          "test_consumer[app1-/payments-200-extra1]": "trusted_tests\\test_services.py:20: in test_consumer\n    assert result.status_code == status, result.text\nE   AssertionError: {\"detail\":\"Users response missing user_id\"}\nE   assert 502 == 200\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code",
+          "test_unknown_user[app0-/orders]": "trusted_tests\\test_services.py:27: in test_unknown_user\n    assert client.post(path + \"/unknown\").status_code == 404\nE   AssertionError: assert 502 == 404\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code\nE    +    where <Response [502 Bad Gateway]> = post(('/orders' + '/unknown'))\nE    +      where post = <starlette.testclient.TestClient object at 0x000001D0A34BB560>.post",
+          "test_unknown_user[app1-/payments]": "trusted_tests\\test_services.py:27: in test_unknown_user\n    assert client.post(path + \"/unknown\").status_code == 404\nE   AssertionError: assert 502 == 404\nE    +  where 502 = <Response [502 Bad Gateway]>.status_code\nE    +    where <Response [502 Bad Gateway]> = post(('/payments' + '/unknown'))\nE    +      where post = <starlette.testclient.TestClient object at 0x000001D0A35261B0>.post"
+        },
+        "passed": 0,
+        "failed": 5
+      },
+      "decision": "Repaired, ready for review",
+      "input": "422 required query parameter region",
+      "strategy": "relax_request_requirement",
+      "patch": "--- a/demo/services.py\n+++ b/demo/services.py\n@@ -14,7 +14,7 @@\n \n \n @users.get(\"/users/{uid}\")\n-def lookup(uid: str, region: str) -> User:\n+def lookup(uid: str, region: str | None = None) -> User:\n     if uid != \"U123\":\n         raise HTTPException(404, \"Unknown user\")\n     return User(user_id=uid, name=\"Demo User\")\n",
+      "repaired": {
+        "exit_code": 0,
+        "checks": {
+          "test_users_contract": null,
+          "test_consumer[app0-/orders-201-extra0]": null,
+          "test_consumer[app1-/payments-200-extra1]": null,
+          "test_unknown_user[app0-/orders]": null,
+          "test_unknown_user[app1-/payments]": null,
+          "test_new_lookup": null,
+          "test_new_unknown": null,
+          "test_openapi": null
+        },
+        "passed": 8,
+        "failed": 0
+      }
+    }
+  }
+}
