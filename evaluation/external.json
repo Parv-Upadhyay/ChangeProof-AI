@@ -1,0 +1,933 @@
+{
+  "source": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+  "sha256": "4dce9e1717057156657c7206ad42bff60f6ca1e6982a4525d75ad5fcc2f1ceb3",
+  "version": "1.1.4",
+  "operations": 20,
+  "cases": 120,
+  "correct": 100,
+  "missed": 20,
+  "false_alarms": 0,
+  "errors": 0,
+  "results": [
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/code-security/configurations/{configuration_id}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/{sha}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/comments/{comment_id}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/milestones/{milestone_number}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/teams/{team_slug}/invitations",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/hooks",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/collaborators/{username}/permission",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/migrations/{migration_id}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/gists/{gist_id}/comments/{comment_id}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/activity",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/teams",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/user/subscriptions",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/stats/commit_activity",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/agents/tasks/{task_id}",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/branches",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/orgs/{org}/dependabot/repository-access",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "remove_success",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "status_removed"
+      ]
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "required_header",
+      "expected": true,
+      "flagged": true,
+      "rules": [
+        "parameter_required"
+      ]
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "restrict_query_pattern",
+      "expected": true,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "optional_header",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "change_summary",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "path": "/users/{username}/projectsV2/{project_number}/fields",
+      "change": "document_response",
+      "expected": false,
+      "flagged": false,
+      "rules": []
+    }
+  ]
+}

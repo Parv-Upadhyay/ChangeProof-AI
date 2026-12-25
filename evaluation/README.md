@@ -30,3 +30,16 @@ fixture change. Only fixed templates can run. The dashboard can also run each ca
 
 The classifier includes a context-word guard tuned after inspecting the
 15 probes. The results describe development performance on this set.
+
+## External schema evaluation
+
+Use the [GitHub REST description](https://github.com/github/rest-api-description)
+as data only. Download the source URL in external.json and compare SHA-256
+with the recorded digest before reproducing the run. The main branch can change.
+Run python -m evaluation.external PATH_TO_JSON from the repository root.
+The runner selects 20 GET operations by deterministic path hash and uses six
+synthetic changes per operation. A synthetic query parameter is present in
+both versions for the pattern case. No live requests to these APIs are made.
+The results measure six repeated edits on external operations. They do not
+establish production accuracy or end-to-end repair rates. Initial results
+are preserved in external.json. Later reruns belong in external_recheck.json.
