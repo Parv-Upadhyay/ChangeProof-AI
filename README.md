@@ -50,3 +50,30 @@ inputs, types and removed routes, methods, status codes and media types.
 Composition, enum constraints and dynamic service calls are outside scope.
 Edges point from consumer to provider. Reverse traversal uses shortest
 distance. A missing declared path leaves runtime impact unknown.
+
+## Regression replay
+
+Run from main with both historical commits available. The default mode
+requires Docker with Linux containers and a local daemon.
+
+```powershell
+docker build -f Dockerfile -t changeproof-fixture:local .
+& $pythonPath verify.py
+```
+
+The build needs package access. Each test container runs unprivileged with
+no network, a read-only fixture mount, temporary storage and resource limits.
+Missing Docker yields Inconclusive. There is no automatic fallback.
+
+For the reviewed synthetic pair only, use the Python setup above and run
+`& $pythonPath verify.py --local-reviewed`. This uses separate temporary
+directories and host processes with ordinary host privileges. It provides
+no security boundary. Never use this mode for external code or model patches.
+Run `& $pythonPath -m pytest -q` to include the local replay integration test.
+
+Each CLI run replaces evidence.json. Exit 0 means Ready for review, 1 means
+Blocked and 2 means Inconclusive. Both runs use the baseline test file.
+The candidate is skipped if the baseline is incomplete or fails. Each null
+check passed. Failure entries contain bounded pytest excerpts. Contract
+findings come from the checked-in Users snapshots. No patch is applied.
+The expected rename case fails three checks and exits 1.
