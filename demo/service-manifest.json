@@ -1,0 +1,5 @@
+{
+  "users": {"app": "demo.services:users", "depends_on": []},
+  "orders": {"app": "demo.services:orders", "depends_on": ["users"]},
+  "payments": {"app": "demo.services:payments", "depends_on": ["users"]}
+}
