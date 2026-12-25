@@ -1,5 +1,10 @@
 # ChangeProof AI
 
+[Download the runnable demo](https://github.com/Parv-Upadhyay/ChangeProof-AI/releases/download/v1.0.0/ChangeProof-demo.zip) ? [Release notes](https://github.com/Parv-Upadhyay/ChangeProof-AI/releases/tag/v1.0.0) ? [Verified Linux build](https://github.com/Parv-Upadhyay/ChangeProof-AI/actions/runs/51761521291)
+
+Extract **ChangeProof-demo.zip** and follow START.md. The automatically
+generated GitHub source archives omit the historical fixture files.
+
 Detect breaking API changes, reproduce checkout failures and inspect a proposed
 fix with the original test results. For a quick start, use the portable
 release with [START.md](START.md). See [system architecture](ARCHITECTURE.md),

@@ -30,21 +30,19 @@ one assertion blocks release despite the unchanged response shape.
   messages correctly. Codex was used to build and review the project.
 - Local tests and browser checks do not establish a hosted CI or Docker pass.
 
+## Published links
+
+- [Public repository](https://github.com/Parv-Upadhyay/ChangeProof-AI)
+- [Runnable release](https://github.com/Parv-Upadhyay/ChangeProof-AI/releases/tag/v1.0.0)
+- [Verified workflow](https://github.com/Parv-Upadhyay/ChangeProof-AI/actions/runs/51761521291)
+
 ## Before submitting
 
 1. Add the owner's genuine personal motivation to the evidence pack and
    confirm the registered account and actual attendance date privately.
 2. Review the working tree, Git history, commit author email and notebook
    metadata before making anything public. Keep private-evidence out of Git.
-3. Publish main, candidate/rename and fixture-baseline under the owner's
-   GitHub account. Preserve history. Confirm both pinned revisions from a
-   fresh full clone. Review the Linux workflow result.
-4. Attach dist/ChangeProof-demo.zip to a GitHub release, and verify that
-   the public release link opens without signing in. Use the packaged ZIP
-   with fixtures, not an automatically generated source archive.
-5. Update LIFECYCLE.md with actual links and verified results. Refresh the
-   private pack and review the text for sensitive details and incomplete
-   turns. Confirm the accepted format and keep the single file below 10 MB.
-6. Submit via the [project form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+3. Confirm the published links above and review the evidence pack privately.
+4. Submit via the [project form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
    after checking the deadline with the organizer. The invitation date
    suggests 19 January 2027. The exact cutoff remains unconfirmed.
