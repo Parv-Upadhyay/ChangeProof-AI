@@ -5,3 +5,4 @@ __pycache__/
 /evidence.json
 /repair_evidence.json
 /private-evidence/
+/dist/

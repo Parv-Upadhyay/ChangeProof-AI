@@ -156,3 +156,17 @@ This is a design proposal. Verify field semantics and strict clients before
 implementation. The pinned Users test requires an exact response, so adding
 both keys would fail that test. The executable demo uses a separate v2 route.
 No imported code runs, and no source file is changed by the preview.
+
+## Portable judge demo
+
+Run `python build_release.py` in the full repository to produce
+`dist/ChangeProof-demo.zip`. This custom archive contains the reviewed
+fixture bytes for both revisions. It needs no Git installation at runtime.
+Follow START.md inside the archive. Install dependencies once with Python 3.12.
+The built-in GitHub source ZIP does not include the generated fixture folder.
+
+Docker mode uses a separate worker that checks the effective user, capabilities,
+no-new-privileges, read-only mounts, network interfaces and absence of the
+Docker socket before testing. Policy failure exits with code 78. Hosted Linux
+verification is configured in the workflow. Check its actual result before
+claiming container verification. Dashboard scenarios still run on the host.

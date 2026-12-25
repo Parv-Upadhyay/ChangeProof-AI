@@ -32,3 +32,9 @@ jobs:
           python -m pytest -q
           python repair.py --local-reviewed
           python -m evaluation.additional --local-reviewed
+      - name: Verify isolation and the versioned repair inside Docker
+        run: |
+          docker build -t changeproof-fixture:local .
+          python repair.py
+      - name: Assemble portable demo
+        run: python build_release.py

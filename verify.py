@@ -23,10 +23,27 @@ PYTEST = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short",
           "--disable-warnings", "--junitxml=results.xml", TEST]
 
 
+DIGESTS = {
+    (REVISIONS["baseline"], "demo/services.py"): "3d63fd3e573402eaeb1cb7d36f649e37cd80203914f24e78b691538c72f0357b",
+    (REVISIONS["candidate"], "demo/services.py"): "e3fe49965ecf956cc0201a1294d7531c3563da858e9d98de6ba593dc76a4f164",
+}
+for revision in REVISIONS.values():
+    DIGESTS[revision, TEST] = "c3df9a6c51b335124d4693ab7c800516e71a65a982d5f66669a31c6110b5545c"
+
+
 def blob(revision, path):
-    return subprocess.check_output(
-        ["git", "--no-replace-objects", "show", revision + ":" + path],
-        cwd=ROOT, timeout=10, stderr=subprocess.PIPE)
+    expected = DIGESTS.get((revision, path))
+    if expected is None:
+        raise ValueError("Unknown fixture")
+    if (ROOT / "fixtures").is_dir():
+        data = (ROOT / "fixtures" / revision / path).read_bytes()
+    else:
+        data = subprocess.check_output(
+            ["git", "--no-replace-objects", "show", revision + ":" + path],
+            cwd=ROOT, timeout=10, stderr=subprocess.PIPE)
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("Fixture checksum mismatch")
+    return data
 
 
 def parse_results(xml, code, expected=5):
@@ -62,16 +79,12 @@ def execute(folder, local, versioned=False):
         cmd = [sys.executable, "-B", "-s", *args]
     else:
         env = None
-        cmd = ["docker", "run", "--rm", "--network=none", "--read-only",
+        cmd = ["docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
                "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
                "--memory=384m", "--cpus=1", "--pids-limit=64", "--tmpfs=/tmp:size=32m",
                "--mount", f"type=bind,src={folder},dst=/fixture,readonly",
-               "-w", "/fixture", IMAGE, "python", "-B", "-c",
-               "import subprocess,sys,pathlib; "
-               "p=subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL,timeout=35); "
-               "sys.stdout.buffer.write(pathlib.Path('/tmp/report.xml').read_bytes()); "
-               "sys.exit(p.returncode)", "python", "-B",
-               *[arg.replace("=results.xml", "=/tmp/report.xml") for arg in args]]
+               "-w", "/fixture", IMAGE, "python", "-B", "/worker.py",
+               *[arg.replace("=results.xml", "=/tmp/report.xml") for arg in args[2:]]]
     try:
         proc = subprocess.run(cmd, cwd=folder, env=env, capture_output=True, timeout=45)
         if proc.returncode not in (0, 1):
