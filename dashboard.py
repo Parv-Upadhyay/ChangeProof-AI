@@ -54,7 +54,11 @@ def scenario_run(key):
 def metrics():
     def summary(name):
         return json.loads((ROOT / "evaluation" / name).read_bytes())["summary"]
-    return {"before": summary("before.json"), "after": summary("results.json")}
+    def external(name):
+        data = json.loads((ROOT / "evaluation" / name).read_bytes())
+        return {key: data[key] for key in ("correct", "cases", "missed", "operations")}
+    return {"before": summary("before.json"), "after": summary("results.json"),
+            "first": external("external.json"), "repeat": external("external_recheck.json")}
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
@@ -71,10 +75,11 @@ def snapshot():
 
 def replay():
     start = time.monotonic()
+    previous = snapshot()
     result = subprocess.run([sys.executable, "repair.py", "--local-reviewed"],
                             cwd=ROOT, capture_output=True, timeout=170)
     data = snapshot()
-    if not data or {"Repaired, ready for review": 0, "Blocked": 1,
+    if not data or data == previous or {"Repaired, ready for review": 0, "Blocked": 1,
                     "Inconclusive": 2}.get(data["report"]["decision"]) != result.returncode:
         raise ValueError("Runner failed")
     data["seconds"] = round(time.monotonic() - start, 2)
@@ -87,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()

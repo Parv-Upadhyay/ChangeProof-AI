@@ -1,4 +1,4 @@
-﻿## Lifecycle evidence
+## Lifecycle evidence
 
 The project asks whether changing a Users API breaks Orders and Payments,
 and whether a proposed compatibility patch restores the original checks.
@@ -25,6 +25,15 @@ strategies. Model suggestions are restricted to known templates and verified
 against unchanged tests. Local execution is limited to reviewed fixtures.
 The reported model settings below come from the selected Codex logs.
 The transcript does not establish that different effort levels were tried.
+
+## External evaluation and release review
+
+The first external-schema run is recorded in commit 616a30b. It detected
+40 of 60 simulated breaking edits without false alarms on 60 compatible
+edits. A rule for new query patterns fixed the repeated miss. The repeat
+run on those same cases is regression evidence. The portable release was
+tested without Git using installed dependencies. See ARCHITECTURE.md for
+the decision flow and SUBMISSION.md for owner-controlled release steps.
 
 ## Submission checks still open
 

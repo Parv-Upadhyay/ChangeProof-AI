@@ -52,6 +52,9 @@ def compare(before, after, *, budget=None):
         if a.get("type") != b.get("type") and not numeric_subset:
             record("type_changed", loc, a.get("type"), b.get("type"))
             return
+        # Never execute uploaded regular expressions. Flag uncertain changes for review.
+        if "pattern" in wide and narrow.get("pattern") != wide["pattern"]:
+            record("pattern_changed", loc, a.get("pattern"), b.get("pattern"))
         if "enum" in wide and ("enum" not in narrow or any(
                 value not in wide["enum"] for value in narrow["enum"])):
             record("enum_incompatible", loc, a.get("enum"), b.get("enum"))

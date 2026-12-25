@@ -1,3 +1,17 @@
+function welcome(){
+ const descriptions=['Trace two failed consumers and review a versioned repair.','Restore the old route while keeping its replacement.','Check how a required input affects existing clients.','See why passing schema checks cannot guarantee correct data.'];
+ return `<article class="welcome"><div class="eyebrow">Local release lab ? Synthetic checkout</div><h1>Will this API change break checkout?</h1><p>Choose a scenario to run trusted tests and inspect the evidence. Every proposed repair needs human review.</p><div class="space"><a href="/playground">Compare your own OpenAPI files ?</a></div></article><div class="choices">${Object.entries(scenarios).map(([key,detail],i)=>`<button data-case="${key}"><span>0${i+1} / ${i===3?'Manual review':'Repair demo'}</span>${detail[0]}<small>${descriptions[i]}</small></button>`).join('')}</div>`
+}
+function scorecards(r){
+ return '<div class="summary-strip">'+Object.entries(r.runs).map(([stage,v])=>`<div><small>${esc(stage.toUpperCase())}</small><b>${v.checks?esc(v.passed)+' / '+Object.keys(v.checks).length+' passed':'Incomplete'}</b></div>`).join('')+'</div>'
+}
+function externalPanel(){
+ const {first,repeat}=metrics;
+ if(!first||!repeat)return '';
+ return `<article class="space"><div class="row"><h2>External schemas ? GitHub REST</h2>${tag('Static comparison')}</div>
+ <div class="summary-strip"><div><small>First pass</small><b>${first.correct} / ${first.cases}</b></div><div><small>Missed restrictions</small><b>${first.missed}</b></div><div><small>After rule update</small><b>${repeat.correct} / ${repeat.cases}</b></div></div>
+ <p>Six synthetic edits per GET operation across ${first.operations} operations. The first pass missed the same query pattern restriction each time. The repeat uses the same cases. No GitHub service calls or repairs were tested.</p></article>`
+}
 const scenarios={
  rename:['Users API field rename','Response returned customer_id instead of user_id.','user_id: string','customer_id: string','Keep user_id on the original route and expose customer_id under /v2/users/{uid}.'],
  moved_route:['Users endpoint moved','HTTP 404 on the original Users route.','GET /users/{uid}','GET /members/{uid}','Restore the original endpoint as an alias and keep the new route.'],
@@ -9,11 +23,11 @@ let metrics;
 function benchmarks(){
  if(!metrics)return '<article>Saved benchmark data unavailable.</article>';
  const {before:b,after:a}=metrics;
- const chart=(title,n,d)=>`<div class="row"><b>${title}</b><code>${n} / ${d}</code></div><div class="bar" style="background:#eceaf6"><i style="flex:none;width:${100*n/d}%;background:#6952d6"></i></div>`;
+ const chart=(title,n,d)=>`<div class="row"><b>${title}</b><code>${n} / ${d}</code></div><div class="bar" style="background:#eceaf6"><i style="flex:none;width:${100*n/d}%;background:#10867a"></i></div>`;
  const correct=x=>x.true_positive+Math.round((1-x.false_positive_rate)*(x.cases-x.breaking));
  return `<div class="grid"><article><h2>Contract classification</h2><p class="muted space">Saved development results · ${a.breaking} breaking changes</p><div class="space">${chart('Original comparator',correct(b),b.cases)}${chart('Revised comparator',correct(a),a.cases)}</div><p>We adjusted the comparator using these cases. This measures regression coverage.</p></article>
  <article><h2>Repair strategy selection</h2><p class="muted space">Hand-written diagnostic messages</p><div class="space">${chart('Original classifier',b.model_correct,b.model_calls)}${chart('With context filter',a.model_correct,a.model_calls)}</div><p>Vague wording still causes errors. The same probes informed the filter.</p></article></div>
- <article class="space"><h2>Try the failure the schema misses</h2><p class="space">Choose New analysis · Unexpected response value. The response still contains a string, but the trusted test checks the actual name. The release stays blocked.</p><p class="muted space">Charts use saved benchmark files, separate from the current run. Only the Users rename in the 32 cases ran through service verification. Two additional repair demos use controlled service changes.</p></article>`
+ ${externalPanel()}<article class="space"><h2>Try the failure the schema misses</h2><p class="space">Choose New analysis · Unexpected response value. The response still contains a string, but the trusted test checks the actual name. The release stays blocked.</p><p class="muted space">Charts use saved benchmark files, separate from the current run. Only the Users rename in the 32 cases ran through service verification. Two additional repair demos use controlled service changes.</p></article>`
 }
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const tabs=['Overview','Test evidence','Patch review','Benchmarks','History'];
@@ -47,7 +61,7 @@ function graph(r){
  const failed=logs.find(([,v])=>v!==null);
  return `<article><div class="row"><h2>Dependency map</h2>${tag('Manifest')}</div>
  <div class="graph"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
- <path d="M156 50 H185 Q200 50 200 65 V135 Q200 150 185 150 H156 M200 100 H239" stroke="#9686de" stroke-width="2" fill="none"/><path d="M232 94L243 100L232 106Z" fill="#7056cf"/></svg>
+ <path d="M156 50 H185 Q200 50 200 65 V135 Q200 150 185 150 H156 M200 100 H239" stroke="#559e9c" stroke-width="2" fill="none"/><path d="M232 94L243 100L232 106Z" fill="#157e79"/></svg>
  ${nodes.map((n,i)=>`<button data-node="${esc(n)}" class="${node===n?'chosen':''}" style="left:${i?4:61}%;top:${i?i===1?25:75:50}%;transform:translateY(-50%);text-transform:capitalize">${esc(n)}<small>${i?'Direct consumer':'Changed provider'}</small></button>`).join('')}</div>
  <div class="row"><b style="text-transform:capitalize">${esc(node)}</b>${failed?tag('Candidate failed','bad'):logs.length?tag('Passed','ok'):tag('Untested')}</div>
  <p class="muted space">${failed?node==='users'?info(r)[1]:failed[1].includes('502')?'HTTP 502 · Users lookup failed':'See failure log.':'Select a service to inspect its candidate checks.'}</p>
@@ -68,7 +82,7 @@ function tests(r){
  ${Object.entries(v.checks||{}).map(([k,log])=>`<details class="line" ${log?'open':''}><summary>${log?tag('Fail','bad'):tag('Pass','ok')} <span class="mono">${esc(k)}</span></summary><pre>${esc(log||'Passed without a recorded failure.')}</pre></details>`).join('')}</article>`).join('')||'No tests recorded.'
 }
 function patch(r){
- if(!r.patch)return '<article>No patch was proposed.</article>';
+ if(!r.patch)return '<article><h2>No patch proposed</h2><p class="space">'+esc(r.reason||r.error||'Review the original checks.')+'</p>'+action('Inspect test evidence',1)+'</article>';
  return `<article><div class="row"><h2>${esc(r.proposal.path)}</h2><button id="diff">↓ Download patch</button></div>
  <p class="space">${info(r)[4]}</p>
  <p class="muted">Fixed template · One allowed file · Original tests unchanged · ${r.scenario?"Generated fixture":"Proposed against cf6a606"}</p>
@@ -80,16 +94,17 @@ function historyView(){
 }
 function render(){
  $('#download').disabled=!current;
- if(!current){$('#app').innerHTML='<article><h2>Start a new analysis</h2><p>Choose a reviewed scenario to generate local evidence.</p></article>';return}
+ if(!current){$('#app').innerHTML=welcome();return}
  const r=current.report,ok=r.decision==='Repaired, ready for review'&&r.runs.repaired?.passed===8;
  $('#app').innerHTML=`<div class="row"><div><div class="eyebrow">E-commerce API / Release review</div><h1>${info(r)[0]}</h1></div>${tag(current.review||'Pending review')}</div>
- <div class="actions muted"><code>4c9d9e2 → ${r.scenario?"generated fixture":"cf6a606"}</code> ${stamp(current)} · ${current.seconds?current.seconds+' s total':'Duration unavailable'} · ${esc(r.mode)}</div>
+ <div class="actions muted"><code>4c9d9e2 → ${r.scenario?"generated fixture":"cf6a606"}</code> ${stamp(current)} · ${current.seconds?esc(current.seconds)+' s total':'Duration unavailable'} · ${esc(r.mode)}</div>
  <nav>${tabs.map((t,i)=>`<button class="${i===tab?'active':''}" data-tab="${i}">${t}</button>`).join('')}</nav>
- <article class="banner row"><div><div class="eyebrow">Release decision</div><h2>${esc(r.decision)}</h2><p class="muted">${esc(r.error||r.reason||(ok?'The candidate remains blocked. The proposed fix passed all eight checks.':'Review the recorded checks before proceeding.'))}</p></div>
- ${tab!==2&&r.patch?'<button data-tab="2">Review patch →</button>':''}</article>${[overview,tests,patch,benchmarks,historyView][tab](r)}`;
+ <article class="banner row ${ok?'verified':r.decision==='Blocked'?'blocked':''}"><div><div class="eyebrow">Release decision</div><h2>${esc(r.decision)}</h2><p class="muted">${esc(r.error||r.reason||(ok?'The candidate remains blocked. The proposed fix passed all eight checks.':'Review the recorded checks before proceeding.'))}</p></div>
+ ${tab!==2&&r.patch?'<button data-tab="2">Review patch →</button>':''}</article>${tab===1?scorecards(r):''}${[overview,tests,patch,benchmarks,historyView][tab](r)}`;
 }
 $('#app').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.case){$('#scenario').value=b.dataset.case;$('dialog').showModal();return}
  if(b.id==='diff')return download(current.report.patch,'users.patch');
  if(b.dataset.tab!=null)tab=Number(b.dataset.tab);
  if(b.dataset.node)node=b.dataset.node;

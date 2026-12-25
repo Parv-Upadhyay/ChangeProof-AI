@@ -1,5 +1,12 @@
 # ChangeProof AI
 
+Detect breaking API changes, reproduce checkout failures and inspect a proposed
+fix with the original test results. For a quick start, use the portable
+release with [START.md](START.md). See [system architecture](ARCHITECTURE.md),
+[demo script](DEMO.md) and [submission worksheet](SUBMISSION.md).
+
+## Repository setup
+
 The first fixture uses three in-process FastAPI apps and synthetic data.
 No ports, external services, payments or model training are required.
 
@@ -47,7 +54,7 @@ does not execute tests. A removal signals a risk even if another field
 appears with the same type. It cannot prove a rename. The rules cover
 ordinary JSON object and array schemas, local schema references, required
 inputs, types and removed routes, methods, status codes and media types.
-Composition, complex schema combinations and dynamic service calls are outside scope.
+String pattern changes are flagged conservatively. Composed schemas and dynamic calls remain outside scope.
 Edges point from consumer to provider. Reverse traversal uses shortest
 distance. A missing declared path leaves runtime impact unknown.
 
