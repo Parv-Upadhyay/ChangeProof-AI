@@ -123,3 +123,20 @@ impact require separate investigation. No tests or patches run on imports.
 Export findings downloads JSON with fingerprints, operation counts, warnings
 and old/new values. These can include private schema examples. Inspect before
 sharing. The playground does not save inputs in dashboard history.
+
+## Challenge evidence and automation
+
+See AGENTS.md for contribution instructions and LIFECYCLE.md for the evidence
+map. The private draft is generated with Python 3.12 using
+`python evidence_pack.py <project-session.jsonl>` with the actual local
+session path. Additional project session paths may follow in chronological
+order. The script checks the recorded working directory and writes
+private-evidence/ChangeProof-Evidence-DRAFT.md. The path is ignored by Git.
+Review every entry for personal or confidential details. Automated filtering
+is incomplete. Regenerate after the final session and confirm the form accepts
+the chosen file format. Never publish the raw session logs.
+
+Before release, preserve both main and candidate/rename and the
+fixture-baseline tag. A source-only ZIP lacks the Git objects used for
+replay. The workflow requires a full checkout. It runs tests and the
+three supported repair examples on pushes and pull requests to main.

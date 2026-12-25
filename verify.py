@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,7 +38,7 @@ def parse_results(xml, code, expected=5):
         if name in cases or case.find("error") is not None or case.find("skipped") is not None:
             return {"error": "Duplicate, errored or skipped check"}
         failure = case.find("failure")
-        cases[name] = None if failure is None else (failure.text or "Assertion failed")[:1200]
+        cases[name] = None if failure is None else re.sub(r"object at 0x[0-9a-fA-F]+", "object at [address]", (failure.text or "Assertion failed")[:1200])
     if len(cases) != expected or bool(code) != any(v is not None for v in cases.values()):
         return {"error": "Incomplete or inconsistent test evidence"}
     return {"exit_code": code, "checks": cases,
